@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EliteShop - Professional eCommerce</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:#f4f6f9;color:#333;}
+header{background:#111827;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+nav a{color:white;text-decoration:none;margin-left:20px;cursor:pointer;font-weight:500;}
+nav a:hover{color:#3b82f6;}
+section{padding:60px 20px;display:none;}
+.active{display:block;}
+.hero{text-align:center;background:linear-gradient(to right,#3b82f6,#2563eb);color:white;padding:100px 20px;}
+.hero button{background:white;color:#2563eb;font-weight:bold;margin-top:20px;}
+.categories{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-top:30px;}
+.category-card{background:white;padding:15px 25px;border-radius:8px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+.category-card:hover{background:#2563eb;color:white;}
+.search-bar{max-width:400px;margin:30px auto;text-align:center;}
+.search-bar input{width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px;}
+.product{background:white;padding:15px;border-radius:10px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+.product img{width:100%;height:180px;object-fit:cover;border-radius:8px;}
+button{background:#2563eb;color:white;padding:8px 15px;border:none;border-radius:6px;cursor:pointer;margin-top:10px;}
+button:hover{background:#1e40af;}
+.cart-container{max-width:800px;margin:auto;}
+.cart-item{display:flex;align-items:center;gap:15px;background:white;padding:10px;margin:10px 0;border-radius:8px;}
+.cart-item img{width:70px;height:70px;object-fit:cover;border-radius:6px;}
+.cart-item span{flex:1;}
+input,textarea{width:100%;padding:10px;margin:10px 0;border-radius:6px;border:1px solid #ccc;}
+footer{background:#111827;color:white;text-align:center;padding:20px;margin-top:40px;}
+h2{text-align:center;margin-bottom:20px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>EliteShop</h1>
+<nav>
+<a onclick="showSection('welcome')">Welcome</a>
+<a onclick="showSection('shop')">Shop</a>
+<a onclick="showSection('cart')">Cart</a>
+<a onclick="showSection('about')">About</a>
+<a onclick="showSection('contact')">Contact</a>
+</nav>
+</header>
+
+<!-- WELCOME -->
+<section id="welcome" class="active">
+<div class="hero">
+<h2>Welcome to EliteShop</h2>
+<p>Your One-Stop Destination for Premium Electronics</p>
+<button onclick="showSection('shop')">Start Shopping</button>
+</div>
+</section>
+
+<!-- SHOP -->
+<section id="shop">
+<h2>Shop Products</h2>
+
+<div class="categories">
+<div class="category-card" onclick="filterCategory('All')">All</div>
+<div class="category-card" onclick="filterCategory('Audio')">Audio</div>
+<div class="category-card" onclick="filterCategory('Wearables')">Wearables</div>
+<div class="category-card" onclick="filterCategory('Accessories')">Accessories</div>
+<div class="category-card" onclick="filterCategory('Gaming')">Gaming</div>
+<div class="category-card" onclick="filterCategory('Cameras')">Cameras</div>
+</div>
+
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchProducts()">
+</div>
+
+<div class="products" id="productList"></div>
+</section>
+
+<!-- CART -->
+<section id="cart">
+<h2>Your Cart</h2>
+<div class="cart-container">
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button onclick="placeOrder()">Place Order</button>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+<h2>About Us</h2>
+<p style="max-width:800px;margin:auto;text-align:center;">
+EliteShop delivers high-quality electronics worldwide with fast shipping and premium support.
+</p>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+<h2>Contact Us</h2>
+<div style="max-width:600px;margin:auto;">
+<input type="text" placeholder="Your Name">
+<input type="email" placeholder="Your Email">
+<textarea rows="5" placeholder="Your Message"></textarea>
+<button>Send Message</button>
+</div>
+</section>
+
+<!-- ORDER -->
+<section id="order">
+<h2>Thank You for Your Order!</h2>
+<p style="text-align:center;">Your order has been successfully placed.</p>
+<div style="text-align:center;">
+<button onclick="goHome()">Return Home</button>
+</div>
+</section>
+
+<footer>
+© 2026 EliteShop | All Rights Reserved
+</footer>
+
+<script>
+const products = [
+["Wireless Headphones",99,"Audio","https://m.media-amazon.com/images/I/61-XNG5lPBL._SX522_.jpg"],
+["Bluetooth Speaker",79,"Audio","https://m.media-amazon.com/images/I/61qFVWzwFYL._SX522_.jpg"],
+["Noise Cancelling Earbuds",129,"Audio","https://m.media-amazon.com/images/I/81-TGXuOMAL._SX522_.jpg"],
+["Smart Watch",149,"Wearables","https://m.media-amazon.com/images/I/71w-D3Ff-UL._SX522_.jpg"],
+["Fitness Tracker",69,"Wearables","https://m.media-amazon.com/images/I/31JqEOQL0IL._SY300_SX300_QL70_FMwebp_.jpg"],
+["VR Headset",249,"Wearables","https://m.media-amazon.com/images/I/31f5LSB-UHL._SY300_SX300_QL70_FMwebp_.jpg"],
+["USB-C Hub",49,"Accessories","https://m.media-amazon.com/images/I/61tPYsj5cGL._SX679_.jpg"],
+["Laptop Stand",39,"Accessories","https://m.media-amazon.com/images/I/61AS07l2cBL._SX522_.jpg"],
+["Portable SSD",119,"Accessories","https://m.media-amazon.com/images/I/71bBCTIvIIL._SX679_.jpg"],
+["Wireless Charger",29,"Accessories","https://m.media-amazon.com/images/I/514mMIQHLpL._SX522_.jpg"],
+["Power Bank",45,"Accessories","https://m.media-amazon.com/images/I/61YLrPkmW1L._SX679_.jpg"],
+["Gaming Mouse",59,"Gaming","https://m.media-amazon.com/images/I/51iPDXicJML._SX679_.jpg"],
+["Mechanical Keyboard",129,"Gaming","https://m.media-amazon.com/images/I/61cvMO-HeeL._SX522_.jpg"],
+["Gaming Chair",199,"Gaming","https://m.media-amazon.com/images/I/61zxz17MWsL._SX679_.jpg"],
+["4K Monitor",399,"Gaming","https://m.media-amazon.com/images/I/71r340B6KKL._SX679_.jpg"],
+["Action Camera",179,"Cameras","https://m.media-amazon.com/images/I/610NQUzk2xL._SX679_.jpg"],
+["Drone Pro",499,"Cameras","https://m.media-amazon.com/images/I/51KKUqi6nUL._SX522_.jpg"],
+["Webcam HD",89,"Cameras","https://m.media-amazon.com/images/I/61-K2lXmHQL._SX522_.jpg"],
+["Tablet 10-inch",299,"Wearables","https://m.media-amazon.com/images/I/81Ne1YVc5cL._SX522_.jpg"],
+["Smartphone Gimbal",99,"Cameras","https://m.media-amazon.com/images/I/71lVMNnj4-L._SX679_.jpg"]
+];
+
+let currentCategory="All";
+
+function showSection(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="cart") displayCart();
+}
+
+function loadProducts(){
+let container=document.getElementById("productList");
+let searchText=document.getElementById("searchInput").value.toLowerCase();
+container.innerHTML="";
+products.forEach(p=>{
+if((currentCategory==="All"||p[2]===currentCategory) &&
+p[0].toLowerCase().includes(searchText)){
+container.innerHTML+=`
+<div class="product">
+<img src="${p[3]}?auto=format&fit=crop&w=400&q=80">
+<h3>${p[0]}</h3>
+<p>$${p[1]}</p>
+<button onclick="addToCart('${p[0]}',${p[1]},'${p[3]}')">Add to Cart</button>
+</div>`;
+}
+});
+}
+
+function filterCategory(cat){currentCategory=cat;loadProducts();}
+function searchProducts(){loadProducts();}
+
+function addToCart(name,price,image){
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+cart.push({name,price,image});
+localStorage.setItem("cart",JSON.stringify(cart));
+alert("Added to cart!");
+}
+
+function displayCart(){
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let container=document.getElementById("cartItems");
+let total=0;container.innerHTML="";
+cart.forEach((item,index)=>{
+total+=item.price;
+container.innerHTML+=`
+<div class="cart-item">
+<img src="${item.image}?auto=format&fit=crop&w=100&q=80">
+<span>${item.name} - $${item.price}</span>
+<button onclick="removeItem(${index})">X</button>
+</div>`;
+});
+document.getElementById("total").innerText="Total: $"+total;
+}
+
+function removeItem(index){
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+cart.splice(index,1);
+localStorage.setItem("cart",JSON.stringify(cart));
+displayCart();
+}
+
+function placeOrder(){localStorage.removeItem("cart");showSection("order");}
+function goHome(){showSection("welcome");}
+
+loadProducts();
+</script>
+
+</body>
+</html>
